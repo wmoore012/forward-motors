@@ -22,11 +22,15 @@ notebooks/
   stage3_eda.ipynb               The Stage 3 notebook: auction prices (Salan's EDA, expanded)
                                  and CarDD damage images (Will). Runs on any account; data
                                  downloads automatically if it isn't on your Drive.
+  stage4_baseline_price_model.ipynb
+                                 The Stage 4 notebook: baseline neural network against MMR and
+                                 gradient boosting. Needs a GPU runtime; about 70 minutes in Colab.
 data/                            Not tracked, except vin_recovery_candidates.csv.gz (VIN-free
                                  lookup results the notebook reloads). See "Getting the data" below.
 ```
 
 **Run it:** [Open notebooks/stage3_eda.ipynb in Colab](https://colab.research.google.com/github/uncc-dl/Fall-2026-DSBA-6165-Group-10/blob/main/notebooks/stage3_eda.ipynb), then Runtime → Run all.
+[Open notebooks/stage4_baseline_price_model.ipynb in Colab](https://colab.research.google.com/github/uncc-dl/Fall-2026-DSBA-6165-Group-10/blob/main/notebooks/stage4_baseline_price_model.ipynb), then Runtime → Change runtime type → GPU, then Runtime → Run all.
 
 ## Getting the data
 
