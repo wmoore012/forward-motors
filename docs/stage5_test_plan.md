@@ -1,0 +1,89 @@
+# Stage 5 test plan
+
+**Locked on 2026-11-17, before any Stage 5 model runs.** The commit date on this file is the proof. If we change a rule later, we change it in a new commit and say why in the report.
+
+Forward Motors · Group 10 · Mam Salan Njie and Will Moore
+
+## TL;DR
+
+- **The main question.** Does the final network beat gradient boosting when both get the same tuning budget?
+- **It counts as a win only if** the network's error is lower on the same test cars, and the 95% range for the difference stays below $0.
+- **The test sales get scored once**, after everything below is settled on the practice sales.
+- **If the trees win, we report it.** That's a result too.
+
+## Words used here
+
+| Word | Plain meaning |
+|---|---|
+| MMR | Manheim's guide price for each car, the benchmark dealers bid with |
+| MMR's error | Sale price minus MMR. Our network predicts this, then adds it back to MMR |
+| Learn / tune / test sales | Homework, practice exam, final exam. The final is taken once |
+| Seed | The random shuffle a training run starts from. A new seed gives a slightly different score |
+| Resampling days | Rebuilding the test period 10,000 times from randomly picked sale days, to see how much a result moves by luck |
+| Leakage | Information from the test period sneaking into training, like peeking at the answer key |
+
+## 1. Data and split (fixed)
+
+- **Sales:** the 548,202 cleaned sales Stage 4 used, so before and after compare on identical cars.
+- **Learn:** through 2015-03-05, 384,673 sales.
+- **Tune:** 2015-03-06 to 2015-06-02, 77,205 sales. For Stage 5 models, early stopping and tuning use 2015-03-06 to 2015-05-04. The price ranges are calibrated on 2015-05-05 to 2015-06-02, days no model was fitted or picked on.
+- **Test:** 2015-06-03 to 2015-07-21, 86,324 sales on 33 sale days.
+- **Disclosed:** Stage 4 already scored these test sales, and Stage 3 counted their unseen body labels. We call this a reused benchmark. No later sales exist to confirm on.
+
+## 2. Changes, in this order
+
+Each change is added on its own and scored on the tune sales before the next one.
+
+1. **Lowercase and trim every text column.** First rerun with the exact Stage 4 settings, so we can report the gain from the fix by itself. The Stage 4 numbers ($949 network, $920 trees, $1,083 MMR) stay in a "before" column.
+2. **Rescale MMR's error** using the learn sales' average and spread.
+3. **Huber loss,** with its switch point picked on the tune sales.
+4. **Equal tuning.** 20 Optuna trials for the network and 20 for the trees, on the tune sales only. The network's search includes 1, 2 or 3 hidden layers.
+5. **5 seeds** for each final setting. We report the average and the spread.
+6. **Score the test sales once.**
+
+Stretch, after 1 to 6: TabICLv2 with learn sales only as its context, a model with no MMR input, and the 20-sale GRU against a plain 20-sale average. A stretch result never replaces the main comparison.
+
+## 3. What counts as a result
+
+| Comparison | Test | Counts if |
+|---|---|---|
+| **Main:** final network vs. tuned trees | Per-car error difference on the same test cars. Resample the 33 sale days 10,000 times | 95% range below $0 |
+| Final network vs. Stage 4 network, vs. MMR, casing fix alone | Same test, with a stricter bar because we test 3 things (Holm correction) | Adjusted range below $0 |
+| Big enough to matter? | A bar of $10 a car, set now | Range below −$10 |
+| Does error grow with time? | Retrain at a few cutoffs inside learn and tune, and score the month after each | Reported as error by months ahead |
+
+## 4. Leak rules
+
+- Fit every scaler, median, category list and code map on learn sales only.
+- Tune and pick settings on tune sales only.
+- TabICLv2 gets learn sales as its context, never tune or test rows.
+- The daily range update uses only sale days before the day it predicts.
+- The 20-sale sequence uses only earlier sale days, never same-day sales or the car's own sale.
+- No VIN-history features and no same-day market averages.
+
+## 5. Price ranges
+
+- **Target:** 90% of sale prices inside the range.
+- **Set once (CQR)** vs. **adjusted after every sale day (ACI)**, both from the same base model.
+- **Report:** share of prices inside, per car and per sale day, and the average width in dollars.
+
+## 6. Review list
+
+- **Flag** the 10% of test cars where our estimate and MMR disagree most. The cutoff is set on the tune sales.
+- **Report:** the share of flagged cars that MMR had $1,000+ wrong, and the share of all $1,000+ errors the list caught.
+- These are warnings. We make no profit claims.
+
+## 7. Damage detector
+
+- **Training data:** CarDD's official split, 2,816 / 810 / 374 photos.
+- **Runs:** COCO-pretrained Mask R-CNN, fine-tuned three ways (backbone frozen, last layers, everything). The best one is run again with and without augmentation (left-right flips, crops, brightness; never upside down).
+- **Thresholds** (how sure the detector must be to say "damage") are set on CarDD's 810 validation photos, then locked.
+- **VehiDE:** its 2,324 validation photos, after a photo-fingerprint check removes any image also in CarDD. The map from VehiDE's 8 damage types to CarDD's 6 is written down before scoring.
+- **GSA listing photos:** labeled by both of us separately in Easy Review before the detector runs on them. "Can't tell" photos are left out of the score. We report how often we agreed (Cohen's kappa).
+- **Main detector number:** the share of damaged photos the detector misses, at a false-alarm rate of 10% on clean photos. Clean photos for picking that threshold are set aside from the ones used to score it.
+- Mask AP, the paper's own metric, is reported on CarDD and VehiDE, so we compare to CarDD's 57.0 on the same metric.
+
+## 8. Things we keep as they are
+
+- **Condition codes:** main results use the codes as recorded. Putting them on one 0 to 5 scale is a separate experiment, reported apart.
+- **We never claim:** "beats MMR today," profit, "rough cars" before the scale check, "works on U.S. lots," or any dollar value for a dent.
