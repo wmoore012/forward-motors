@@ -79,7 +79,9 @@ Stretch, after 1 to 6: TabICLv2 with learn sales only as its context, a model wi
 - **Runs:** COCO-pretrained Mask R-CNN, fine-tuned three ways (backbone frozen, last layers, everything). The best one is run again with and without augmentation (left-right flips, crops, brightness; never upside down).
 - **Thresholds** (how sure the detector must be to say "damage") are set on CarDD's 810 validation photos, then locked.
 - **VehiDE:** its 2,324 validation photos, after a photo-fingerprint check removes any image also in CarDD. The map from VehiDE's 8 damage types to CarDD's 6 is written down before scoring.
-- **GSA listing photos:** labeled by both of us separately in Easy Review before the detector runs on them. "Can't tell" photos are left out of the score. We report how often we agreed (Cohen's kappa).
+- **GSA listing photos (changed 2026-11-17, before any detector run):** 200 photos from GSA Fleet listings, 100 labeled by each of us with no overlap, before the detector runs on them. We dropped the plan to both label every photo and report agreement. One clear damage rule, written in the app, does that job, and it doubles the photos we can score. "Can't tell" photos are left out of the score.
+- **Damage rule:** a dent or crease, a scrape through the paint, a cracked or broken bumper or trim, broken glass, a broken light, a flat tire, or a missing part. Not dirt, glare, stickers, rock chips, surface rust or tire wear. Every type counts the same. We also report how many of the detector's flags were flat tires only, since auctions often inflate tires before the sale.
+- **If there's too little damage to score:** if fewer than 40 of the 200 show damage, we label 100 more GSA listing photos (50 each) before the detector runs on any of them.
 - **Main detector number:** the share of damaged photos the detector misses, at a false-alarm rate of 10% on clean photos. Clean photos for picking that threshold are set aside from the ones used to score it.
 - Mask AP, the paper's own metric, is reported on CarDD and VehiDE, so we compare to CarDD's 57.0 on the same metric.
 
