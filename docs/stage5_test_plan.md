@@ -34,7 +34,7 @@ Forward Motors · Group 10 · Mam Salan Njie and Will Moore
 
 Each change is added on its own and scored on the tune sales before the next one.
 
-1. **Lowercase and trim every text column.** First rerun with the exact Stage 4 settings, so we can report the gain from the fix by itself. The Stage 4 numbers ($949 network, $920 trees, $1,083 MMR) stay in a "before" column.
+1. **Lowercase and trim every text column**, for every model. The Stage 4 numbers ($949 network, $920 trees, $1,083 MMR) stay in a "before" column. *Changed 2026-11-19, before any Stage 5 model run:* we dropped the casing-only rerun of Stage 4. The new spellings only start in the test period, so the fix can't show up on the tune sales, and both final models get it, so the main comparison stays fair.
 2. **Rescale MMR's error** using the learn sales' average and spread.
 3. **Huber loss,** with its switch point picked on the tune sales.
 4. **Equal tuning.** 20 Optuna trials for the network and 20 for the trees, on the tune sales only. The network's search includes 1, 2 or 3 hidden layers.
@@ -48,7 +48,7 @@ Stretch, after 1 to 6: TabICLv2 with learn sales only as its context, a model wi
 | Comparison | Test | Counts if |
 |---|---|---|
 | **Main:** final network vs. tuned trees | Per-car error difference on the same test cars. Resample the 33 sale days 10,000 times | 95% range below $0 |
-| Final network vs. Stage 4 network, vs. MMR, casing fix alone | Same test, with a stricter bar because we test 3 things (Holm correction) | Adjusted range below $0 |
+| Final network vs. Stage 4 network, vs. MMR | Same test, with a stricter bar because we test 2 things (Holm correction) | Adjusted range below $0 |
 | Big enough to matter? | A bar of $10 a car, set now | Range below −$10 |
 | Does error grow with time? | Retrain at a few cutoffs inside learn and tune, and score the month after each | Reported as error by months ahead |
 
