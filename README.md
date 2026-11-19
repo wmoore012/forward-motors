@@ -13,7 +13,7 @@ sell for, with a likely range, before the bidding starts.
 2. **Range.** Does a prediction range that updates with new sales stay near 90% coverage, while
    one calibrated once drifts?
 3. **Damage.** Does pretraining help a damage detector trained on only 4,000 photos, and does it
-   hold up on photographs taken at a real auction lot?
+   hold up on real auction listing photos?
 
 ## Repository layout
 
@@ -25,12 +25,40 @@ notebooks/
   stage4_baseline_price_model.ipynb
                                  The Stage 4 notebook: baseline neural network against MMR and
                                  gradient boosting. Needs a GPU runtime; about 70 minutes in Colab.
+  stage5_final_model.ipynb       The Stage 5 notebook: the final price model against tuned
+                                 gradient boosting, and the 200 auction listing photos the
+                                 damage detector is graded on. In progress.
 data/                            Not tracked, except vin_recovery_candidates.csv.gz (VIN-free
                                  lookup results the notebook reloads). See "Getting the data" below.
 ```
 
-**Run it:** [Open notebooks/stage3_eda.ipynb in Colab](https://colab.research.google.com/github/uncc-dl/Fall-2026-DSBA-6165-Group-10/blob/main/notebooks/stage3_eda.ipynb), then Runtime → Run all.
-[Open notebooks/stage4_baseline_price_model.ipynb in Colab](https://colab.research.google.com/github/uncc-dl/Fall-2026-DSBA-6165-Group-10/blob/main/notebooks/stage4_baseline_price_model.ipynb), then Runtime → Change runtime type → GPU, then Runtime → Run all.
+## How the stages fit together
+
+**Stage 3 asked where MMR goes wrong.** It's right on average, but more than \$1,000 off on 37% of
+cars, and it's worst on cars with low condition codes.
+
+**Stage 4 asked whether a network can fix that.** Given MMR plus the car's details, our network
+cut MMR's average error from \$1,083 to \$949 a car on the 86,324 newest sales. Gradient boosting
+did a little better, \$920, without any tuning at all. After Stage 4 we found a bug: the file
+spells body styles "Sedan" in older sales and "sedan" in newer ones, so 20.3% of the test cars had
+a body label the model had never seen.
+
+**Stage 5 asks the two things a dealer needs before bidding.** What will this car really sell
+for? With the bug fixed and the same tuning for both models, does our network finally beat the
+trees? And is anything wrong with it that the photos show? We test a damage detector trained on
+CarDD against 200 public GSA auction listing photos, each one labeled by one of us before the
+detector ever sees it.
+
+## Run it
+
+The class GitHub organization doesn't let Colab open notebooks straight from this repo, so:
+
+1. Download the notebook you want from `notebooks/`.
+2. In Colab, choose *File → Upload notebook*.
+3. Choose *Runtime → Run all*. For Stage 4, first choose *Runtime → Change runtime type → GPU*.
+   It takes about 70 minutes.
+
+Every notebook downloads its own data.
 
 ## Getting the data
 
