@@ -25,9 +25,11 @@ notebooks/
   stage4_baseline_price_model.ipynb
                                  The Stage 4 notebook: baseline neural network against MMR and
                                  gradient boosting. Needs a GPU runtime; about 70 minutes in Colab.
-  stage5_final_model.ipynb       The Stage 5 notebook: the final price model against tuned
-                                 gradient boosting, and the 400 auction listing photos we
-                                 labeled to try the damage detector on. In progress.
+  stage5_price_model.ipynb       Stage 5, price (Salan): the casing fix, equal tuning for the
+                                 network and gradient boosting, and the test sales scored once.
+                                 Needs a GPU runtime.
+  stage5_damage_detector.ipynb   Stage 5, damage (Will): the 400 GSA listing photos we labeled
+                                 and what 29 damaged photos can tell us. Runs without a GPU.
 data/                            Not tracked, except vin_recovery_candidates.csv.gz (VIN-free
                                  lookup results the notebook reloads). See "Getting the data" below.
 ```
@@ -45,10 +47,14 @@ a body label the model had never seen.
 
 **Stage 5 asks the two things a dealer needs before bidding.** What will this car really sell
 for? With the bug fixed and the same tuning for both models, does our network finally beat the
-trees? And is anything wrong with it that the photos show? We score a damage detector trained on
-CarDD on CarDD's and VehiDE's test photos. Then we try it on 400 public GSA auction listing
-photos, each one labeled by one of us before the detector ever sees it. Only 29 of them show
-damage, so that part is a proof of concept, not a scored test.
+trees? And is anything wrong with it that the photos show?
+
+- **Price (`stage5_price_model.ipynb`):** no. Tuned gradient boosting misses by \$902 a car,
+  our network by \$971 and MMR by \$1,083. A second deep model, a feature transformer, lost too.
+  These are against the MMR values recorded in the data, which already move with mileage.
+- **Damage (`stage5_damage_detector.ipynb`):** a detector trained on CarDD is scored on CarDD's
+  and VehiDE's test photos. We also labeled 400 public GSA auction listing photos before the
+  detector saw them, but only 29 show damage, so that part is a first look, not a grade.
 
 ## Run it
 
