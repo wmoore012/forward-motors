@@ -91,3 +91,22 @@ Stretch, after 1 to 6: TabICLv2 with learn sales only as its context, a model wi
 
 - **Condition codes:** main results use the codes as recorded. Putting them on one 0 to 5 scale is a separate experiment, reported apart.
 - **We never claim:** "beats MMR today," profit, "rough cars" before the scale check, "works on U.S. lots," or any dollar value for a dent.
+
+## 9. Addendum, 2026-12-01: Qwen screener, version 2 (written before the run)
+
+Stage 5 is graded. This is a follow-up for the final report, written before any full v2 run. Only a 3-photo speed test (fleet001 to fleet003) has run, and its scores aren't used to choose anything.
+
+- **Why a v2:**
+  - **No score.** v1 answered only yes or no, so it can't be held to the 10% false-alarm rate in section 7.
+  - **Shrunk photos.** v1 also shrank every photo to 1,024 pixels on its long side, which may hide small damage.
+- **What stays the same:** the model (Qwen3.5-9B, fp16, thinking off), the prompt, word for word, and the 398 labeled photos. The job never sees our labels, and nothing is tuned on these photos.
+- **What changes:**
+  - **Score:** read Qwen's probability of "yes" at the answer, instead of letting it write a reply.
+  - **Full:** the whole photo, shrunk to 1,024 pixels, as in v1.
+  - **Full + tiles:** the highest score of the full photo and four overlapping quarter tiles, each at up to twice the detail.
+- **Main number, the same as the detector's:** damaged photos caught at a 10% false-alarm rate.
+  - **Cutoff:** the lowest that flags at most 10% of a random half of the 369 clean photos (seed 42, the same 185 / 184 split as the detector).
+  - **Scoring:** on the other 184 clean photos and all 29 damaged ones, with 95% ranges.
+- **Main question:** at that rate, does full + tiles catch more of the 29 than full? A paired McNemar test on the 29.
+- **Pass gate:** full + tiles catches at least 15 of 29 at the 10% rate, twice the detector's 7.
+- **Check:** at a probability of 0.5, "full" should agree with v1's yes or no on most photos. We report the agreement.
