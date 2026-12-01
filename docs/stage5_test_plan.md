@@ -110,3 +110,17 @@ Stage 5 is graded. This is a follow-up for the final report, written before any 
 - **Main question:** at that rate, does full + tiles catch more of the 29 than full? A paired McNemar test on the 29.
 - **Pass gate:** full + tiles catches at least 15 of 29 at the 10% rate, twice the detector's 7.
 - **Check:** at a probability of 0.5, "full" should agree with v1's yes or no on most photos. We report the agreement.
+
+## 10. Addendum, 2026-12-01: two detector follow-ups (written before training)
+
+Both run after the Stage 5 presentation. Each uses the chosen recipe exactly: COCO-pretrained Mask R-CNN with the last 3 backbone stages unfrozen, seed 42, 12 epochs, the same SGD schedule, and the best epoch picked on CarDD's 810 validation photos.
+
+- **Planned augmentation (section 7's skipped run):** left-right flips, random crops and brightness changes, as written in `train_detector.py`.
+- **Zoom-out (new):** the only change from the chosen recipe is torchvision's `RandomZoomOut`. Half the training photos are placed on a gray canvas 1 to 4 times wider, so the damage covers less of the frame, closer to how it sits in a listing photo. No flips or other changes.
+- **Main number:** GSA damaged photos caught at a 10% false-alarm rate. The cutoff is set on the same 185 clean photos as section 7's detector result, then scored on the other 184 clean photos and all 29 damaged ones.
+- **Reported for each run:**
+  - catches out of 29 *and* false alarms out of 184
+  - the photos it gains and loses against the original detector (7 of 29, 14 of 184), with a paired McNemar test
+  - CarDD validation mask AP, and CarDD test mask AP scored once
+- **Pass gate for zoom-out:** at least 12 of 29 caught at that rate.
+- **Scope:** a gain supports this recipe on these 29 photos. Padding changes the damage's size, the framing and the background at once, so it can't say which one mattered. Only a fresh set of listing photos would show whether a gain holds up.
