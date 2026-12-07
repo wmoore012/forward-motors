@@ -36,7 +36,7 @@ Qwen3.5-9B, a general AI we used as released, caught **18 of 29** damaged cars w
 
 ![A CarDD close-up, the same photo zoomed out onto a gray canvas, and a real GSA listing](docs/images/zoom_out_training.png)
 
-So we retrained it with half its photos zoomed out, to look more like listings. It caught 12 damaged cars instead of 8 when 1 clean car in 5 could be flagged, and 8 instead of 7 at 1 in 10. That's a hint worth testing on more listings, not proof.
+So we retrained it with half its photos zoomed out, to look more like listings. It caught 12 damaged cars instead of 8 when 1 clean car in 5 could be flagged, and 8 instead of 7 at 1 in 10, short of the 12 we set as its passing bar before training. That's a hint worth testing on more listings, not proof.
 
 ## The link between the two: the inspector's grade is worth $117 a car
 
