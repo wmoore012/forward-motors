@@ -73,3 +73,5 @@ Every follow-up was written into the [test plan](docs/stage5_test_plan.md) (sect
 ## Who did what
 
 Salan led the price model and Will led the damage detector. Together we built the labeling app, labeled the 400 listing photos, wrote the test plan, and reviewed each other's notebook before every submission. Will ran the detector and Qwen on the GPU cluster, including the runs since our presentation.
+
+`data/vin_recovery_candidates.csv.gz` stays at this path. The Stage 3 notebook loads it from this public repo.
