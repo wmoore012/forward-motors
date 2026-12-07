@@ -20,13 +20,23 @@ We asked two questions. Can a model price each car closer than MMR? And can a ca
 
 ![Our detector outlined the Nissan Frontier's buckled hood and drew nothing on the Chevrolet Malibu's crushed rear corner](docs/images/listing_caught_vs_missed.png)
 
-We trained a damage detector on 4,000 close-up damage photos. It outlines damage at **51.9 out of 100**, ahead of the 48.4 the dataset's own paper reports for the same model. Then we tested it where buyers actually look: **400 government auction listings we labeled ourselves.**
+We trained a damage detector on 4,000 close-up damage photos. It outlines damage at **51.9 out of 100**, ahead of the 48.4 the dataset's own paper reports for the same model.
+
+![A person's outline of a dent beside the outlines our pretrained and from-scratch models drew](docs/images/outline_example.png)
+
+Left, the dent a person outlined. Middle, our model, which started from one already trained on everyday photos. Right, the same model trained from scratch. On CarDD's test photos, that head start nearly doubled the score, 51.9 against 26.4.
+
+Then we tested it where buyers actually look: **400 government auction listings we labeled ourselves.**
 
 Close-ups don't look like listings. The Frontier's dent fills the frame, so the detector caught it. The Malibu was shot from across the lot, and it drew nothing.
 
 ![Damaged listings caught, of 29, when each model may flag 1 clean car in 10](docs/images/damage_caught_of_29.png)
 
-Qwen3.5-9B, a general AI we used as released, caught **18 of 29** damaged cars while flagging 1 clean car in 10. Our detector caught 7. Retraining it on zoomed-out photos, to look more like listings, got it to 8.
+Qwen3.5-9B, a general AI we used as released, caught **18 of 29** damaged cars while flagging 1 clean car in 10. Our detector caught 7.
+
+![A CarDD close-up, the same photo zoomed out onto a gray canvas, and a real GSA listing](docs/images/zoom_out_training.png)
+
+So we retrained it with half its photos zoomed out, to look more like listings. It caught 12 damaged cars instead of 8 when 1 clean car in 5 could be flagged, and 8 instead of 7 at 1 in 10. That's a hint worth testing on more listings, not proof.
 
 ## The link between the two: the inspector's grade is worth $117 a car
 
