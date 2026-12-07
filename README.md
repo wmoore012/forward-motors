@@ -1,93 +1,75 @@
-# Forward Motors: Auction Value Intelligence
+# Forward Motors: pricing used cars at auction, and spotting damage in listing photos
 
-DSBA 6165 AI and Deep Learning | Mam Salan Njie and Will Moore
+Will Moore and Mam Salan Njie · UNC Charlotte, DSBA 6165 AI and Deep Learning · Fall 2026
 
-A pricing tool for wholesale vehicle auctions. MMR is the price guide dealers rely on. It is
-accurate on average but can miss badly on an individual car, and at roughly 1% margins a few
-hundred dollars of mispricing erases the profit on a unit. We estimate what each vehicle will
-sell for, with a likely range, before the bidding starts.
+**[Final report (PDF)](reports/final_report_revised.pdf)** · [as submitted](reports/final_report_as_submitted.pdf) · [test plan](docs/stage5_test_plan.md)
 
-## Research questions
+Most dealers at wholesale auctions bid from one guide price, Manheim's MMR. On a single car it's off by **$1,083** on average. CarMax made about **$317** of profit per used car in fiscal 2026, so one bad bid can erase the profit on three.
 
-1. **Price.** Can a model given MMR plus the vehicle's details predict where MMR will miss?
-2. **Range.** Does a prediction range that updates with new sales stay near 90% coverage, while
-   one calibrated once drifts?
-3. **Damage.** Does pretraining help a damage detector trained on only 4,000 photos, and does it
-   hold up on real auction listing photos?
+We asked two questions. Can a model price each car closer than MMR? And can a car's listing photos warn a buyer about damage before they bid?
 
-## Repository layout
+## Price: tree models beat our neural network, and both beat MMR
 
-```
-notebooks/
-  stage3_eda.ipynb               The Stage 3 notebook: auction prices (Salan's EDA, expanded)
-                                 and CarDD damage images (Will). Runs on any account; data
-                                 downloads automatically if it isn't on your Drive.
-  stage4_baseline_price_model.ipynb
-                                 The Stage 4 notebook: baseline neural network against MMR and
-                                 gradient boosting. Needs a GPU runtime; about 70 minutes in Colab.
-  stage5_price_model.ipynb       Stage 5, price (Salan): the casing fix, equal tuning for the
-                                 network and gradient boosting, and the test sales scored once.
-                                 Needs a GPU runtime.
-  stage5_damage_detector.ipynb   Stage 5, damage (Will): the 400 GSA listing photos we labeled
-                                 and what 29 damaged photos can tell us. Runs without a GPU.
-data/                            Not tracked, except vin_recovery_candidates.csv.gz (VIN-free
-                                 lookup results the notebook reloads). See "Getting the data" below.
-```
+![Average pricing error per car: MMR $1,083, our network $971, gradient-boosted trees $902](docs/images/price_error_per_car.png)
 
-## How the stages fit together
+- **548,202 real auction sales.** Every test sale happened after everything the models learned from, the way a buyer meets them.
+- **A fair fight.** Both models got the same 8 tuning tries. The trees won by $70 a car, and $46 of that came from a tuning window we set too small.
+- **Biggest gain on the cars MMR prices worst.** On condition codes 11 to 20, the network removed 28% of MMR's error, about $405 a car.
 
-**Stage 3 asked where MMR goes wrong.** It's right on average, but more than \$1,000 off on 37% of
-cars, and it's worst on cars with low condition codes.
+## Damage: a general AI found more damage than the detector we trained
 
-**Stage 4 asked whether a network can fix that.** Given MMR plus the car's details, our network
-cut MMR's average error from \$1,083 to \$949 a car on the 86,324 newest sales. Gradient boosting
-did a little better, \$920, without any tuning at all. After Stage 4 we found a bug: the file
-spells body styles "Sedan" in older sales and "sedan" in newer ones, so 20.3% of the test cars had
-a body label the model had never seen.
+![Our detector outlined the Nissan Frontier's buckled hood and drew nothing on the Chevrolet Malibu's crushed rear corner](docs/images/listing_caught_vs_missed.png)
 
-**Stage 5 asks the two things a dealer needs before bidding.** What will this car really sell
-for? With the bug fixed and the same tuning for both models, does our network finally beat the
-trees? And is anything wrong with it that the photos show?
+We trained a damage detector on 4,000 close-up damage photos. It outlines damage at **51.9 out of 100**, ahead of the 48.4 the dataset's own paper reports for the same model. Then we tested it where buyers actually look: **400 government auction listings we labeled ourselves.**
 
-- **Price (`stage5_price_model.ipynb`):** no. Tuned gradient boosting misses by \$902 a car,
-  our network by \$971 and MMR by \$1,083. A second deep model, a feature transformer, lost too.
-  These are against the MMR values recorded in the data, which already move with mileage.
-- **Damage (`stage5_damage_detector.ipynb`):** a detector trained on CarDD is scored on CarDD's
-  and VehiDE's test photos. We also labeled 400 public GSA auction listing photos before the
-  detector saw them, but only 29 show damage, so that part is a first look, not a grade.
+Close-ups don't look like listings. The Frontier's dent fills the frame, so the detector caught it. The Malibu was shot from across the lot, and it drew nothing.
+
+![Damaged listings caught, of 29, when each model may flag 1 clean car in 10](docs/images/damage_caught_of_29.png)
+
+Qwen3.5-9B, a general AI we used as released, caught **18 of 29** damaged cars while flagging 1 clean car in 10. Our detector caught 7. Retraining it on zoomed-out photos, to look more like listings, got it to 8.
+
+## The link between the two: the inspector's grade is worth $117 a car
+
+![Removing the inspector's condition grade raises the price model's error by $117 a car, and $357 on condition codes 11 to 20](docs/images/condition_grade_worth.png)
+
+Take the inspector's condition grade away and the price model's error rises **$117 a car**, and $357 on condition codes 11 to 20. A buyer bidding online often has only the photos. A photo screener that stands in for that grade is how the two halves connect. We haven't measured that end to end: no public dataset pairs listing photos with the prices those cars sold for.
+
+## Since our presentation
+
+Every follow-up was written into the [test plan](docs/stage5_test_plan.md) (sections 9 and 10) before it ran.
+
+| Run | Damaged caught, of 29 | Clean flagged, of 184 |
+|---|---:|---:|
+| Our detector, Stage 5 version | 7 | 14 |
+| **Qwen, answer read as a score** | **18** | 16 |
+| Qwen score, plus four zoomed-in tiles | 15 | 18 |
+| Detector retrained on zoomed-out photos | 8 | 12 |
+| Detector with flips, crops and brightness | 6 | 9 |
+
+## What's in here
+
+| Path | What it is |
+|---|---|
+| [`reports/`](reports) | The final report, revised after submission, and the version we turned in |
+| [`notebooks/stage5_price_model.ipynb`](notebooks/stage5_price_model.ipynb) | Price: MMR, gradient boosting, an entity-embedding network and a feature transformer, scored once on the test sales |
+| [`notebooks/stage5_damage_detector.ipynb`](notebooks/stage5_damage_detector.ipynb) | Damage: the detector and Qwen on the 400 listings, plus the follow-ups. Runs in about a minute without a GPU |
+| [`cluster/`](cluster) | The scripts we ran on UNC Charlotte's GPU cluster: detector training, Qwen screening, the follow-ups and the condition-grade test |
+| [`docs/stage5_test_plan.md`](docs/stage5_test_plan.md) | The rules, written before any Stage 5 model ran |
+| `notebooks/stage3_eda.ipynb`, `notebooks/stage4_baseline_price_model.ipynb` | The earlier stages |
+
+**Built with** TensorFlow and Keras, scikit-learn, Optuna, PyTorch and torchvision (Mask R-CNN), Hugging Face (Qwen3.5-9B), and Slurm on a shared GPU cluster.
 
 ## Run it
 
-The class GitHub organization doesn't let Colab open notebooks straight from this repo, so:
+1. Download a notebook from `notebooks/` and open it in Colab with *File → Upload notebook*.
+2. Choose *Runtime → Run all*. The price notebook needs a GPU runtime. Every notebook downloads its own data.
 
-1. Download the notebook you want from `notebooks/`.
-2. In Colab, choose *File → Upload notebook*.
-3. Choose *Runtime → Run all*. For Stage 4, first choose *Runtime → Change runtime type → GPU*.
-   It takes about 70 minutes.
+## Data
 
-Every notebook downloads its own data.
+- **Auction sales:** [Vehicle Sales Data](https://www.kaggle.com/datasets/syedanwarafridi/vehicle-sales-data) (Afridi, Kaggle), 558,837 sales from 2014 and 2015.
+- **Damage photos:** [CarDD](https://cardd-ustc.github.io/) (Wang, Li and Wu, 2023), 4,000 photos with damage outlined by hand.
+- **Listing photos:** [GSA Auctions](https://gsaauctions.gov/), where the U.S. government sells its used fleet cars. We labeled 400.
 
-## Getting the data
+## Who did what
 
-**Auction prices.** "Vehicle Sales Data" by Syed Anwar Afridi on Kaggle, about 558,000 wholesale
-auction sales from 2014 to 2015.
-https://www.kaggle.com/datasets/syedanwarafridi/vehicle-sales-data
-
-Download `car_prices.csv` and place it beside the notebook, or in
-`/content/drive/MyDrive/forward-motors/`. The notebook checks both before falling back to a Kaggle
-download.
-
-**Damage images.** CarDD (Wang, Li and Wu, 2023), 4,000 images with over 9,000 annotated damage
-instances. https://cardd-ustc.github.io/
-
-Data files are not committed. They are large, and the Kaggle terms are better served by linking.
-
-## Who does what
-
-**Salan:** auction data cleaning and splitting, MMR and gradient boosting baselines, the
-TensorFlow price model, the tabular foundation model, the mispricing-caught replay.
-
-**Will:** standard versus adaptive prediction ranges, CarDD preparation, damage models and the
-vision-language check, auction photographs and labeling, the past-sale demo.
-
-Notebook cleanup, the final report and the presentation are shared.
+Salan led the price model and Will led the damage detector. Together we built the labeling app, labeled the 400 listing photos, wrote the test plan, and reviewed each other's notebook before every submission. Will ran the detector and Qwen on the GPU cluster, including the runs since our presentation.
